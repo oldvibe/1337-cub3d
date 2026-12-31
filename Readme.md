@@ -1,91 +1,100 @@
-🧱 cub3D
+# cub3D
 
-cub3D is a 3D graphical project inspired by the famous game Wolfenstein 3D.
-The goal of this project is to explore the fundamentals of raycasting, a rendering technique used to create a pseudo-3D environment from a 2D map.
+**A textured first-person raycasting engine in C, inspired by Wolfenstein 3D.**
 
-This project is part of the 42 Network curriculum and is developed in C, using the MiniLibX graphical library.
+cub3D is a collaborative 42 Network graphics project. It reconstructs a perspective view of a two-dimensional map using raycasting, texture sampling, and MiniLibX window and event management.
 
-🎯 Project Objectives
+## Features
 
-Understand and implement raycasting mathematics
+- 1280 × 800 first-person viewport.
+- DDA grid traversal for wall intersections.
+- Direction-dependent XPM wall textures and configurable floor/ceiling RGB colors.
+- Keyboard-controlled movement, strafing, rotation, wall collision, and configurable player spawn orientation.
+- Text-based `.cub` map loading and validation.
+- Allocation tracking and explicit graphics-resource cleanup.
 
-Handle player movement and rotation
+## Build
 
-Render a 3D first-person view from a 2D map
+Requirements: Linux with an X11 graphical session, a C compiler, GNU Make, X11/Xext development libraries and MiniLibX for Linux.
 
-Manage textures, colors, and walls
+```sh
+git clone https://github.com/oldvibe/1337-cub3d.git
+cd 1337-cub3d
+```
 
-Learn basic graphics programming and event handling
+The current repository records `minilibx-linux/` as a Git link without a corresponding `.gitmodules` configuration. A fresh clone therefore needs a separately obtained compatible MiniLibX Linux source checkout at that directory. Build MiniLibX so the header and `libmlx.a` are available there.
 
-🕹️ Features
+```sh
+make -C minilibx-linux
+make
+./cub3D maps/map.cub
+```
 
-Real-time 3D rendering using raycasting
+The repository Makefile links against MiniLibX, Xext, X11, and libm. It provides standard `clean`, `fclean`, and `re` targets. Run the program from the project root so the supplied texture paths resolve.
 
-Player movement (forward, backward, strafe)
+## Controls
 
-Camera rotation (left / right)
+| Input | Action |
+| --- | --- |
+| W / S | Move forward / backward |
+| A / D | Strafe left / right |
+| Left / Right | Rotate the camera |
+| Escape or window close | Exit |
 
-Wall collision detection
+## Map configuration
 
-Textured walls (North, South, East, West)
+A map contains four directional texture paths, RGB floor and ceiling values, a wall-enclosed layout, and one player position. For example:
 
-Floor and ceiling colors
-
-Minimap (optional / bonus)
-
-Configurable map via .cub file
-
-🗺️ Map System
-
-The world is described using a .cub configuration file
-
-Supports:
-
-Map layout
-
-Player starting position and orientation
-
-Wall textures
-
-Floor and ceiling colors
-
-Example:
+```text
+NO ./textures/north.xpm
+SO ./textures/south.xpm
+WE ./textures/west.xpm
+EA ./textures/east.xpm
+F 5,50,252
+C 120,120,120
 
 111111
 100001
 10N001
 100001
 111111
+```
 
-🛠️ Technologies Used
+Here `1` represents a wall, `0` walkable space, and `N` the player facing north. The orientation markers also include `S`, `E`, and `W`. Map fixtures and XPM assets are checked in under `maps/` and `textures/`.
 
-C
+## Rendering architecture
 
-MiniLibX
+```mermaid
+flowchart TD
+    A[.cub file] --> B[Parser and map validation]
+    B --> C[Game state and textures]
+    C --> D[Ray initialization]
+    D --> E[DDA traversal]
+    E --> F[Wall distance and texture sampling]
+    F --> G[Image buffer]
+    G --> H[MiniLibX window]
+    H --> I[Movement and rotation events]
+    I --> D
+```
 
-Math (trigonometry)
+| Directory | Role |
+| --- | --- |
+| `parsing/` | Configuration and grid parsing, texture and map validation |
+| `raycasting/` | Ray construction, DDA, wall distance and drawing |
+| `mouvement/` | Movement, camera rotation and keyboard hooks |
+| `garbage_collector/` | Tracked memory allocation and cleanup |
+| `utils/` | Common C utilities |
+| `main.c` | Graphics setup, event loop, parsing and shutdown |
 
-Makefile
+## Verification and limitations
 
-Linux
+The repository does not supply an automated test suite. On a configured graphical environment, run the supplied maps, move along wall boundaries, rotate the camera and check that the window closes cleanly. Then try a map with a missing texture, open boundary or invalid spawn marker to check rejection.
 
-▶️ How to Run
-make
-./cub3D maps/map.cub
+The program requires a working X11 session and the missing MiniLibX checkout noted above. This project implements a raycasting renderer, not a general-purpose 3D graphics engine. The minimap was listed as optional in the original project overview; it is not claimed as an implemented feature.
 
-📚 What I Learned
+## Authors
 
-Raycasting theory and DDA algorithm
+- Yasyn Nait Edderhem
+- Zainab Erossafi
 
-Camera plane and field of view (FOV)
-
-Distance calculation and perspective correction
-
-Low-level graphics rendering
-
-Clean code structure and memory management
-
-👨‍💻 Author
-
-yasyn nait edderhem && zainab erossafi
-42 Network Student
+Developed as part of the 42 Network curriculum.
